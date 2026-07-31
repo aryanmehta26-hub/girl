@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Girlfriend's Day Special - Netflix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #141414;
+    --surface: #1f1f1f;
+    --surface-2: #2b2b2b;
+    --netflix-red: #E50914;
+    --netflix-red-hover: #F40612;
+    --text: #ffffff;
+    --text-muted: #aaaaaa;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', -apple-system, sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* PROFILE SELECTION SCREEN */
+  .profile-screen {
+    position: fixed; inset: 0; z-index: 2000;
+    background: #141414; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .profile-screen h1 {
+    font-size: clamp(32px, 5vw, 54px); font-weight: 500;
+    margin-bottom: 40px; letter-spacing: 1px;
+  }
+  .profiles-container { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+  .profile-card {
+    display: flex; flex-direction: column; align-items: center;
+    cursor: pointer; text-decoration: none; color: var(--text-muted);
+    transition: transform 0.2s ease;
+  }
+  .profile-card:hover { transform: scale(1.08); color: var(--text); }
+  .profile-avatar {
+    width: 130px; height: 130px; border-radius: 8px;
+    background-size: cover; background-position: center;
+    border: 3px solid transparent; transition: border-color 0.2s ease;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px; font-weight: bold; color: #fff;
+  }
+  .profile-card:hover .profile-avatar { border-color: #ffffff; }
+  .profile-name { margin-top: 12px; font-size: 16px; }
+
+  .avatar-aryan { background: #e50914; }
+  .avatar-manushi { background: #800080; }
+  .avatar-children { background: linear-gradient(135deg, #ff007f, #00d2ff); }
+
+  /* OVERLAYS */
+  .message-screen {
+    position: fixed; inset: 0; z-index: 2001; background: #000000; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px; text-align: center;
+  }
+  .message-screen.active { display: flex; }
+  .message-text {
+    font-size: clamp(22px, 3.5vw, 36px); font-weight: 700;
+    max-width: 850px; line-height: 1.5; margin-bottom: 40px;
+  }
+  .btn-back {
+    background: var(--netflix-red); color: #fff; border: none;
+    padding: 10px 24px; font-size: 15px; font-weight: 600;
+    border-radius: 4px; cursor: pointer; transition: background 0.2s ease;
+  }
+  .btn-back:hover { background: var(--netflix-red-hover); }
+
+  /* MAIN APP */
+  #mainContent { display: none; }
+
+  .nav{
+    position:fixed; top:0; left:0; right:0; z-index:500;
+    display:flex; align-items:center; justify-content:space-between; padding:20px 48px;
+    background:linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+  }
+  .brand{ font-family:'Bebas Neue', cursive, sans-serif; font-size:36px; color:var(--netflix-red); letter-spacing:1.5px; }
+
+  /* HERO CAROUSEL */
+  .hero-slider { position: relative; height: 85vh; min-height: 560px; overflow: hidden; }
+  .hero-slide {
+    position: absolute; inset: 0; opacity: 0;
+    transition: opacity 0.8s ease-in-out; display: flex; align-items: flex-end;
+  }
+  .hero-slide.active { opacity: 1; z-index: 2; }
+
+  .hero-video-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; z-index: 0;
+    filter: contrast(1.12) saturate(1.18) brightness(.95);
+  }
+
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, var(--bg) 0%, rgba(20,20,20,0.4) 50%, rgba(20,20,20,0.2) 100%),
+                linear-gradient(90deg, rgba(20,20,20,0.8) 0%, transparent 60%);
+    z-index: 1;
+  }
+
+  .hero-content{ position:relative; z-index:3; padding:0 48px 64px; max-width:720px; }
+  .eyebrow{ color:var(--netflix-red); font-weight:700; letter-spacing:2px; font-size:14px; margin-bottom:12px; }
+  .hero h1{
+    font-family:'Bebas Neue', sans-serif; font-size:clamp(50px, 8vw, 90px);
+    line-height:0.95; letter-spacing:1px; margin-bottom:18px;
+  }
+  .hero p.tagline{ font-size:16px; color:#e5e5e5; max-width:520px; line-height:1.5; margin-bottom:24px; }
+  .btn{
+    font-weight:600; font-size:15px; padding:10px 24px; border-radius:4px; border:none;
+    cursor:pointer; background:#ffffff; color:#000000; transition:transform 0.15s ease;
+  }
+  .btn:hover{ transform:scale(1.03); }
+
+  .carousel-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+    background: rgba(0,0,0,0.5); color: #fff; border: none; font-size: 30px;
+    padding: 16px 12px; cursor: pointer; transition: background 0.2s;
+  }
+  .carousel-arrow:hover { background: rgba(0,0,0,0.8); }
+  .arrow-left { left: 10px; }
+  .arrow-right { right: 10px; }
+
+  /* ROWS & CARDS */
+  .rows{ position:relative; z-index:2; padding:10px 48px 40px; margin-top:-40px; }
+  .row-title{ font-size:22px; font-weight:700; color:var(--text); margin-bottom:16px; }
+  
+  .movie-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 16px; margin-bottom: 32px;
+  }
+
+  @media(max-width: 1024px) { .movie-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media(max-width: 600px) { .movie-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .card{
+    position:relative; height:280px; border-radius:6px; overflow:hidden;
+    cursor:pointer; background:var(--surface); transition:transform 0.3s ease;
+  }
+  .card:hover{ transform:scale(1.05); z-index:5; }
+  .card-photo {
+    width: 100%; height: 100%; background-size: cover; background-position: center;
+  }
+  .card-gradient{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.95) 20%, transparent 70%);
+  }
+  .card-body{ position:absolute; left:0; right:0; bottom:0; padding:14px; z-index:2; }
+  .card-title{ font-weight:700; font-size:16px; line-height:1.2; }
+  .card-subtitle{ font-size:11px; color:var(--netflix-red); font-weight:600; margin-top:4px; }
+
+  /* Ink Style Font Class */
+  .ink-font {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--netflix-red);
+    font-size: 1.1em;
+  }
+
+  .card.censored .card-photo{ filter:blur(10px) brightness(.35); }
+  .card.censored::before{
+    content:'🔞 SENSITIVE CONTENT';
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,.55); color:#fff; font-weight:700; letter-spacing:2px; z-index:3; font-size: 13px; text-align: center; padding: 10px;
+  }
+
+  /* MODAL POPUP */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 3000;
+    background: rgba(0,0,0,0.85); display: none;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-card {
+    background: var(--surface); border-radius: 12px; max-width: 650px; width: 100%;
+    overflow: hidden; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    animation: popup 0.3s ease-out;
+  }
+  @keyframes popup {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute; top: 15px; right: 15px; z-index: 20;
+    background: rgba(0,0,0,0.6); color: #fff; border: none; font-size: 20px;
+    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+  }
+  
+  /* GALLERY CAROUSEL IN MODAL */
+  .modal-gallery-wrapper {
+    position: relative; width: 100%; height: 380px; background: #000;
+  }
+  .modal-img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .modal-gallery-btn {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 10;
+    background: rgba(0,0,0,0.6); color: #fff; border: none; font-size: 24px;
+    width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-gallery-btn:hover { background: rgba(0,0,0,0.9); }
+  .modal-gallery-btn.prev { left: 10px; }
+  .modal-gallery-btn.next { right: 10px; }
+
+  .modal-body { padding: 24px; text-align: center; }
+  .modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 38px; color: var(--netflix-red); letter-spacing: 1px; }
+  .modal-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+  .modal-caption { font-size: 20px; font-weight: 600; color: #fff; margin-top: 10px; font-style: italic; }
+
+  /* TIMELINE SECTION */
+  .dedication-section {
+    padding: 60px 24px 80px; max-width: 900px;
+    margin: 0 auto; text-align: center;
+  }
+  .dedication-date {
+    color: var(--netflix-red); font-weight: 700;
+    letter-spacing: 3px; font-size: 16px; margin-bottom: 8px;
+  }
+  .dedication-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 64px); margin-bottom: 20px; letter-spacing: 1px;
+  }
+  .dedication-body { font-size: 18px; line-height: 1.7; color: #dddddd; margin-bottom: 36px; }
+
+  .timeline-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 36px 24px;
+    margin: 0 auto 30px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .time-box {
+    display: flex; flex-direction: column; align-items: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .time-box:last-child { border-right: none; }
+
+  .time-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 68px);
+    color: #ffffff; line-height: 1; letter-spacing: 2px;
+  }
+  .time-lbl {
+    font-size: 12px; letter-spacing: 2px; color: var(--netflix-red);
+    font-weight: 700; margin-top: 8px; text-transform: uppercase;
+  }
+
+  .dedication-quote {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: 20px; color: var(--text-muted); margin-top: 24px;
+  }
+  .dedication-signature {
+    font-size: 15px; color: var(--netflix-red);
+    font-weight: 600; letter-spacing: 1px; margin-top: 20px;
+  }
+
+  footer{ text-align:center; padding:30px 24px; color:var(--text-muted); font-size:13px; border-top:1px solid #222; }
+</style>
+</head>
+<body>
+
+<!-- PROFILES SCREEN -->
+<div class="profile-screen" id="profileScreen">
+  <h1>Who's watching?</h1>
+  <div class="profiles-container">
+    <div class="profile-card" onclick="selectProfile('aryan')">
+      <div class="profile-avatar avatar-aryan">A</div>
+      <div class="profile-name">Aryan</div>
+    </div>
+    <div class="profile-card" onclick="selectProfile('manushi')">
+      <div class="profile-avatar avatar-manushi">M</div>
+      <div class="profile-name">Manushiiiiii</div>
+    </div>
+    <div class="profile-card" onclick="selectProfile('kids')">
+      <div class="profile-avatar avatar-children">K</div>
+      <div class="profile-name">Children</div>
+    </div>
+  </div>
+</div>
+
+<!-- MESSAGE OVERLAY: ARYAN -->
+<div class="message-screen" id="aryanScreen">
+  <div class="message-text">Come on, do we really need to watch aryan's profile when its girlfriends day</div>
+  <button class="btn-back" onclick="switchProfile()">← Back to Profiles</button>
+</div>
+
+<!-- MESSAGE OVERLAY: KIDS -->
+<div class="message-screen" id="kidsScreen">
+  <div class="message-text">“You see, kids, right from the moment I met your mom I knew, I have to love this woman as much as I can, and as long as I can, and I can never stop loving her, not even for a second.”</div>
+  <button class="btn-back" onclick="switchProfile()">← Back to Profiles</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="mainContent">
+  <nav class="nav">
+    <div class="brand">Girlfriend's Day Special</div>
+    <div>
+      <button class="btn-back" onclick="switchProfile()">Switch Profile</button>
+    </div>
+  </nav>
+
+  <!-- FEATURED CAROUSEL -->
+  <div class="hero-slider">
+    <button class="carousel-arrow arrow-left" onclick="prevSlide()">❮</button>
+    <button class="carousel-arrow arrow-right" onclick="nextSlide()">❯</button>
+
+    <!-- SLIDE 1: THE GOSSIP GIRL -->
+    <div class="hero-slide active" id="slide1">
+      <video class="hero-video-bg" id="gossipVideo" autoplay loop muted playsinline preload="auto">
+        <source src="gossip girl.mp4" type="video/mp4">
+      </video>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="eyebrow">LIMITED SERIES · FEATURED SELECTION</div>
+        <h1>The Gossip Girl</h1>
+        <p class="tagline">The one who holds the prettiest smiles, the cutest stories, and my entire heart.</p>
+        <button class="btn" onclick="forcePlay()">▶ Play Memory</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: YEH JAWAANI HAI DEEWANI -->
+    <div class="hero-slide" id="slide2">
+      <video class="hero-video-bg" id="yjhdVideo" loop muted playsinline preload="auto">
+        <source src="yeh jawani hai.mp4" type="video/mp4">
+      </video>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="eyebrow">BLOCKBUSTER MEMORY · FEATURED SELECTION</div>
+        <h1>Yeh Jawaani Hai Deewani</h1>
+        <p class="tagline">Walking down the shoreline together. Hand in hand, timeless and unforgettable.</p>
+        <button class="btn" onclick="forcePlay()">▶ Play Memory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOVIES ROWS -->
+  <main class="rows">
+    <div class="row-title">Our Movies & Series</div>
+    <div class="movie-grid" id="row1Grid"></div>
+
+    <div class="row-title" style="margin-top: 10px;">More From Our Story</div>
+    <div class="movie-grid" id="row2Grid"></div>
+  </main>
+
+  <!-- DEDICATION & DYNAMIC TIMELINE -->
+  <section class="dedication-section">
+    <div class="dedication-date">01 · 10 · 2025</div>
+    <h2 class="dedication-heading">Happy Girlfriend's Day</h2>
+    <p class="dedication-body">
+      From the happiest chapter of my MBA, to every mile that's stood between us since this is just a small corner of the internet that's entirely yours.
+    </p>
+
+    <!-- TIMELINE COUNTER -->
+    <div class="timeline-card">
+      <div class="time-box">
+        <span class="time-val" id="cntDays">0</span>
+        <span class="time-lbl">Days</span>
+      </div>
+      <div class="time-box">
+        <span class="time-val" id="cntHours">0</span>
+        <span class="time-lbl">Hours</span>
+      </div>
+      <div class="time-box">
+        <span class="time-val" id="cntMins">0</span>
+        <span class="time-lbl">Minutes</span>
+      </div>
+      <div class="time-box">
+        <span class="time-val" id="cntSecs">0</span>
+        <span class="time-lbl">Seconds</span>
+      </div>
+    </div>
+
+    <div class="dedication-quote">
+      "Some of these days were spent apart. All of them were still ours."
+    </div>
+    <div class="dedication-signature">for manushi, always.</div>
+  </section>
+
+  <footer>
+    made with ♥ for the best part of my story
+  </footer>
+</div>
+
+<!-- MOVIE DISPLAY MODAL -->
+<div class="modal-overlay" id="movieModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    
+    <div class="modal-gallery-wrapper">
+      <button class="modal-gallery-btn prev" id="modalPrevBtn" onclick="prevModalImg()">❮</button>
+      <img src="" id="modalImage" class="modal-img" alt="Movie Scene">
+      <button class="modal-gallery-btn next" id="modalNextBtn" onclick="nextModalImg()">❯</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-sub" id="modalSub"></div>
+      <div class="modal-caption" id="modalCaption"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const row1Movies = [
+  { 
+    title: "Jab We Met", 
+    sub: "The Unexpected Beginning", 
+    thumb: "jab wee.jpeg", 
+    images: ["jab wee.jpeg"], 
+    caption: "Mauja Hi Mauja! 💖" 
+  },
+  { 
+    title: "You Are the Apple of My Eye", 
+    sub: "The Prettiest Eyes", 
+    thumb: "WhatsApp Image 2026-07-31 at 10.58.35 PM (4).jpeg", 
+    images: [
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM (4).jpeg",
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM (1).jpeg",
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM (2).jpeg",
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM (3).jpeg",
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM (5).jpeg",
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM (6).jpeg",
+      "WhatsApp Image 2026-07-31 at 10.58.35 PM.jpeg"
+    ], 
+    caption: "Those eyes that hold my whole world. 👀✨" 
+  },
+  { 
+    title: "2 States", 
+    sub: "Bridging Worlds", 
+    thumb: "2 states.jpeg", 
+    images: ["2 states.jpeg"], 
+    caption: "Two worlds, one journey. 🤍" 
+  },
+  { 
+    title: "The Kissing Booth", 
+    sub: "Sweetest Kisses", 
+    thumb: "kissing.jpeg", 
+    images: ["kissing.jpeg"], 
+    caption: "Sealed with a kiss under the lights. 💋✨" 
+  },
+  { 
+    title: 'Too <span class="ink-font">Hot</span> To Handle', 
+    sub: "Simply Unmatched", 
+    thumb: "hottt.jpeg", 
+    images: ["hottt.jpeg", "hot.jpeg", "hott.jpeg", "hotttt.jpeg", "hottttt.jpeg", "hot.jpg"], 
+    caption: "Way too stunning for words! 🔥" 
+  }
+];
+
+const row2Movies = [
+  { 
+    title: "Loveyatri", 
+    sub: "Festive Vibes & Garba", 
+    thumb: "yatri.jpeg", 
+    images: ["yatri.jpeg"], 
+    caption: "Dancing our hearts out to the rhythm! 💃🕺" 
+  },
+  { 
+    title: "To All the Boys: P.S. I Still Love You", 
+    sub: "Special Memory", 
+    thumb: "all.jpeg", 
+    images: ["ps.jpeg"], 
+    caption: "still love??" 
+  },
+  { 
+    title: "Fast and furious 9", 
+    sub: "Riding Fast & Staying Safe", 
+    thumb: "fastt.jpeg", 
+    images: ["fast.jpeg"], 
+    caption: "Always wearing our helmets for the ride! 🛵💨" 
+  },
+  { 
+    title: '<span style="color: #ff69b4;">Half Girlfriend</span>', 
+    sub: "Forever & Always", 
+    thumb: "half.jpeg", 
+    images: ["half.jpeg", "hlaf.jpeg"], 
+    caption: "other half, My future bride" 
+  },
+  { 
+    title: "50 Shades of Aryan", 
+    sub: "🔞 Sensitive Content", 
+    thumb: "50.jpeg", 
+    images: ["50.jpeg"], 
+    caption: "Do we really need to watch adult film", 
+    censored: true 
+  }
+];
+
+const v1 = document.getElementById('gossipVideo');
+const v2 = document.getElementById('yjhdVideo');
+
+function forcePlay() {
+  const currentVideo = currentSlide === 0 ? v1 : v2;
+  currentVideo.muted = true;
+  currentVideo.play().catch(e => console.log('Play forced', e));
+}
+
+function selectProfile(profile) {
+  document.getElementById('profileScreen').style.display = 'none';
+  if(profile === 'manushi') {
+    document.getElementById('mainContent').style.display = 'block';
+    v1.muted = true;
+    v1.play().catch(e => console.log('Autoplay error:', e));
+  } else if(profile === 'aryan') {
+    document.getElementById('aryanScreen').classList.add('active');
+  } else {
+    document.getElementById('kidsScreen').classList.add('active');
+  }
+}
+
+function switchProfile() {
+  document.getElementById('mainContent').style.display = 'none';
+  document.getElementById('aryanScreen').classList.remove('active');
+  document.getElementById('kidsScreen').classList.remove('active');
+  document.getElementById('profileScreen').style.display = 'flex';
+  v1.pause();
+  v2.pause();
+}
+
+let currentSlide = 0;
+const slides = [document.getElementById('slide1'), document.getElementById('slide2')];
+
+function playActiveSlideVideo() {
+  if(currentSlide === 0) {
+    v2.pause();
+    v1.currentTime = 0;
+    v1.muted = true;
+    v1.play().catch(()=>{});
+  } else {
+    v1.pause();
+    v2.currentTime = 0;
+    v2.muted = true;
+    v2.play().catch(()=>{});
+  }
+}
+
+function showSlide(index) {
+  slides.forEach((s, i) => s.classList.toggle('active', i === index));
+  currentSlide = index;
+  playActiveSlideVideo();
+}
+
+function nextSlide() { showSlide((currentSlide + 1) % slides.length); }
+function prevSlide() { showSlide((currentSlide - 1 + slides.length) % slides.length); }
+
+setInterval(nextSlide, 10000);
+
+/* GALLERY MODAL MANAGEMENT */
+let currentModalImages = [];
+let currentModalIndex = 0;
+
+function openMovieByData(containerId, index) {
+  const movie = containerId === 'row1Grid' ? row1Movies[index] : row2Movies[index];
+  openMovie(movie);
+}
+
+function openMovie(movie) {
+  const modal = document.getElementById('movieModal');
+  document.getElementById('modalTitle').innerHTML = movie.title;
+  document.getElementById('modalSub').textContent = movie.sub;
+  document.getElementById('modalCaption').textContent = movie.caption || '';
+  
+  currentModalImages = movie.images || [];
+  currentModalIndex = 0;
+
+  updateModalImage();
+  modal.classList.add('active');
+}
+
+function updateModalImage() {
+  const modalImg = document.getElementById('modalImage');
+  const prevBtn = document.getElementById('modalPrevBtn');
+  const nextBtn = document.getElementById('modalNextBtn');
+
+  if (currentModalImages.length > 0) {
+    modalImg.src = currentModalImages[currentModalIndex];
+    modalImg.style.display = 'block';
+
+    if (currentModalImages.length > 1) {
+      prevBtn.style.display = 'flex';
+      nextBtn.style.display = 'flex';
+    } else {
+      prevBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+    }
+  } else {
+    modalImg.style.display = 'none';
+    prevBtn.style.display = 'none';
+    nextBtn.style.display = 'none';
+  }
+}
+
+function nextModalImg() {
+  if (currentModalImages.length > 0) {
+    currentModalIndex = (currentModalIndex + 1) % currentModalImages.length;
+    updateModalImage();
+  }
+}
+
+function prevModalImg() {
+  if (currentModalImages.length > 0) {
+    currentModalIndex = (currentModalIndex - 1 + currentModalImages.length) % currentModalImages.length;
+    updateModalImage();
+  }
+}
+
+function closeModal() {
+  document.getElementById('movieModal').classList.remove('active');
+}
+
+function renderGrid(containerId, movies) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = movies.map((m, index) => {
+    const bgStyle = m.thumb ? `background-image: url('${m.thumb}');` : `background: linear-gradient(135deg, #222, #111);`;
+    const defaultText = !m.thumb ? `<div style="display:flex; align-items:center; justify-content:center; height:100%; font-weight:bold; font-size:18px; color:#E50914; padding:12px; text-align:center;">${m.title}</div>` : '';
+    
+    return `
+      <div class="card ${m.censored ? 'censored' : ''}" onclick="openMovieByData('${containerId}', ${index})">
+        <div class="card-photo" style="${bgStyle}">${defaultText}</div>
+        <div class="card-gradient"></div>
+        <div class="card-body">
+          <div class="card-title">${m.title}</div>
+          <div class="card-subtitle">${m.sub}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+renderGrid('row1Grid', row1Movies);
+renderGrid('row2Grid', row2Movies);
+
+/* COUNTER CALCULATOR FROM MARCH 26, 2024 */
+const startDate = new Date('2024-03-26T00:00:00');
+
+function updateCounter() {
+  const now = new Date();
+  const diff = now - startDate;
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / 1000 / 60) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+
+  document.getElementById('cntDays').textContent = days;
+  document.getElementById('cntHours').textContent = hours.toString().padStart(2, '0');
+  document.getElementById('cntMins').textContent = minutes.toString().padStart(2, '0');
+  document.getElementById('cntSecs').textContent = seconds.toString().padStart(2, '0');
+}
+
+setInterval(updateCounter, 1000);
+updateCounter();
+</script>
+
+</body>
+</html>
